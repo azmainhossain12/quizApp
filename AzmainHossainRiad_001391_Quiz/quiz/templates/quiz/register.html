@@ -1,0 +1,58 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Register - Quiz Portal{% endblock %}
+
+{% block content %}
+<div class="card form-container">
+    <h1 class="form-title">Create Account</h1>
+    <p class="form-subtitle">Register to participate in quizzes and track results</p>
+    
+    <form method="POST" action="{% url 'quiz:register' %}">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div class="form-error">{{ form.username.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <div class="form-error">{{ form.email.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Password</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+                <div class="form-error">{{ form.password.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            {{ form.confirm_password }}
+            {% if form.confirm_password.errors %}
+                <div class="form-error">{{ form.confirm_password.errors }}</div>
+            {% endif %}
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="form-error" style="margin-bottom: 1rem;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        
+        <button type="submit" class="btn-primary" style="margin-top: 0.5rem;">Register & Log In</button>
+    </form>
+    
+    <div style="margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--text-secondary);">
+        Already have an account? <a href="{% url 'quiz:login' %}" style="color: var(--coral-primary); text-decoration: none; font-weight: 600;">Login here</a>
+    </div>
+</div>
+{% endblock %}

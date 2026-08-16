@@ -1,0 +1,26 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Quiz Results - Quiz Portal{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 640px; margin: 0 auto 2.5rem; text-align: center;">
+    <h1 style="font-family: var(--font-heading); font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">
+        Quiz Completed
+    </h1>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">
+        Performance evaluation for <strong>{{ attempt.quiz.title }}</strong>
+    </p>
+    
+    <div style="background-color: var(--bg-subtle); border-radius: var(--radius-md); padding: 2rem; margin-bottom: 2rem; border: 1px solid var(--border-dim);">
+        <div style="font-family: var(--font-heading); font-size: 4rem; font-weight: 700; color: var(--coral-primary); line-height: 1;">
+            {{ attempt.score }}<span style="font-size: 2rem; color: var(--text-muted);">/{{ attempt.total_questions }}</span>
+        </div>
+        <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin-top: 0.5rem; letter-spacing: 0.05em;">
+            Final Score
+        </div>
+        
+    </div>
+
+    <a href="{% url 'quiz:dashboard' %}" class="btn-primary" style="width: auto; padding: 0.75rem 2.5rem;">Return to Dashboard</a>
+</div>
+{% endblock %}

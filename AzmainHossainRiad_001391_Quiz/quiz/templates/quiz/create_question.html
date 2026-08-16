@@ -1,0 +1,142 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Add Question - Admin Portal{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 340px; gap: 2rem;">
+    <!-- Main Form Column -->
+    <div>
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <div>
+                    <h1 style="font-family: var(--font-heading); font-size: 1.75rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem;">
+                        Add Quiz Question
+                    </h1>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Create questions and options without going to Django Admin.
+                    </p>
+                </div>
+                <a href="{% url 'quiz:create_quiz' %}" class="btn-secondary" style="text-decoration: none; font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    + New Quiz
+                </a>
+            </div>
+
+            {% if not quizzes %}
+                <div class="alert-message alert-error" style="margin-bottom: 1.5rem;">
+                    No quizzes found in the database. You must create a Quiz first before adding questions.
+                </div>
+                <a href="{% url 'quiz:create_quiz' %}" class="btn-primary" style="display: inline-block; width: auto;">Create a Quiz Now</a>
+            {% else %}
+                <form method="post" action="{% url 'quiz:create_question' %}">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert-message alert-error">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Target Quiz -->
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.quiz.id_for_label }}">Select Target Quiz *</label>
+                        {{ form.quiz }}
+                        {% if form.quiz.errors %}
+                            <div class="form-error">{{ form.quiz.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.question_text.id_for_label }}">Question Text *</label>
+                        {{ form.question_text }}
+                        {% if form.question_text.errors %}
+                            <div class="form-error">{{ form.question_text.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div style="margin-top: 1.5rem; margin-bottom: 1.5rem; background: var(--bg-subtle); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-dim);">
+                        <h3 style="font-family: var(--font-heading); font-size: 1rem; color: var(--text-primary); margin-bottom: 1rem;">
+                            Multiple Choice Options
+                        </h3>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="{{ form.option_1.id_for_label }}">Option 1 *</label>
+                                {{ form.option_1 }}
+                                {% if form.option_1.errors %}
+                                    <div class="form-error">{{ form.option_1.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="{{ form.option_2.id_for_label }}">Option 2 *</label>
+                                {{ form.option_2 }}
+                                {% if form.option_2.errors %}
+                                    <div class="form-error">{{ form.option_2.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="{{ form.option_3.id_for_label }}">Option 3 *</label>
+                                {{ form.option_3 }}
+                                {% if form.option_3.errors %}
+                                    <div class="form-error">{{ form.option_3.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="{{ form.option_4.id_for_label }}">Option 4 *</label>
+                                {{ form.option_4 }}
+                                {% if form.option_4.errors %}
+                                    <div class="form-error">{{ form.option_4.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Correct Choice Dropdown -->
+                        <div class="form-group" style="margin-top: 1.25rem; margin-bottom: 0;">
+                            <label class="form-label" for="{{ form.correct_option.id_for_label }}" style="color: var(--coral-primary);">
+                                Correct Answer *
+                            </label>
+                            {{ form.correct_option }}
+                            {% if form.correct_option.errors %}
+                                <div class="form-error">{{ form.correct_option.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Save & Add Another Question</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sidebar: Recent Questions -->
+    <div>
+        <div class="card" style="padding: 1.5rem;">
+            <h2 class="section-title" style="font-size: 1.15rem; margin-bottom: 1rem;">Recent Questions</h2>
+            
+            {% if recent_questions %}
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for q in recent_questions %}
+                        <div style="background: var(--bg-subtle); border: 1px solid var(--border-dim); border-radius: var(--radius-sm); padding: 0.85rem;">
+                            <div style="font-size: 0.75rem; color: var(--coral-primary); font-weight: 600; margin-bottom: 0.25rem;">
+                                {{ q.quiz.title }}
+                            </div>
+                            <div style="font-size: 0.9rem; font-weight: 500; color: var(--text-primary); margin-bottom: 0.5rem; line-height: 1.3;">
+                                {{ q.question|truncatechars:65 }}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                {{ q.options.count }} options attached
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">No questions created yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

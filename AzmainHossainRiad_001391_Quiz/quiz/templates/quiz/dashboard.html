@@ -1,0 +1,405 @@
+﻿{% extends 'quiz/base.html' %}
+{% block title %}Dashboard - Quiz Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Hero ── */
+.db-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #111827 0%, #0B0F19 60%, #160a08 100%);
+    border: 1px solid var(--border-dim);
+    border-radius: var(--radius-lg);
+    padding: 3rem 3.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    animation: dbFadeUp 0.45s ease both;
+}
+.db-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(255,107,74,0.18) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.db-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 30%;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(255,107,74,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.db-hero-left { position: relative; z-index: 1; flex: 1; }
+.db-hero-eyebrow {
+    font-size: 0.78rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--coral-primary); margin-bottom: 0.6rem;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.db-hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 2px;
+    background: var(--coral-primary); border-radius: 2px;
+}
+.db-hero-name {
+    font-family: var(--font-heading);
+    font-size: clamp(1.9rem, 4vw, 2.9rem);
+    font-weight: 700; color: var(--text-primary);
+    line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 0.6rem;
+}
+.db-hero-name em { color: var(--coral-primary); font-style: normal; }
+.db-hero-sub {
+    color: var(--text-secondary); font-size: 0.9rem;
+    max-width: 460px; line-height: 1.6; margin-bottom: 1.25rem;
+}
+.db-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.db-chip {
+    display: inline-flex; align-items: center;
+    padding: 0.28rem 0.75rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-dim);
+    border-radius: 100px;
+    font-size: 0.78rem; color: var(--text-secondary); font-weight: 500;
+}
+.db-hero-right {
+    position: relative; z-index: 1;
+    display: flex; gap: 1rem; flex-shrink: 0;
+}
+.db-stat-circle {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    width: 108px; height: 108px;
+    border-radius: 50%;
+    border: 2px solid var(--border-dim);
+    background: rgba(255,255,255,0.03);
+    text-align: center;
+    transition: border-color 0.2s, transform 0.2s;
+}
+.db-stat-circle:hover { border-color: var(--coral-border); transform: translateY(-3px); }
+.db-stat-val {
+    font-family: var(--font-heading);
+    font-size: 2rem; font-weight: 700;
+    color: var(--coral-primary); line-height: 1;
+}
+.db-stat-lbl {
+    font-size: 0.62rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--text-muted); margin-top: 0.4rem;
+}
+/* ── Features strip ── */
+.db-features {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 1rem; margin-bottom: 2rem;
+    animation: dbFadeUp 0.45s 0.1s ease both;
+}
+.db-feat {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-dim);
+    border-radius: var(--radius-md);
+    padding: 1.2rem 1.4rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    transition: border-color 0.2s, transform 0.2s;
+}
+.db-feat:hover { border-color: var(--coral-border); transform: translateY(-2px); }
+.db-feat-icon {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--coral-subtle);
+    border: 1px solid var(--coral-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+}
+.db-feat-title {
+    font-family: var(--font-heading);
+    font-size: 0.9rem; font-weight: 700;
+    color: var(--text-primary); margin-bottom: 0.2rem;
+}
+.db-feat-desc { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; }
+/* ── Section header ── */
+.db-sec-hdr {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 1.25rem;
+}
+.db-sec-title {
+    font-family: var(--font-heading);
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--text-primary); letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 0.6rem;
+}
+.db-sec-title::before {
+    content: '';
+    width: 4px; height: 20px;
+    background: var(--coral-primary);
+    border-radius: 2px; display: inline-block;
+}
+.db-qcount {
+    font-size: 0.78rem; color: var(--text-muted); font-weight: 500;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-dim);
+    padding: 0.22rem 0.65rem; border-radius: 100px;
+}
+/* ── Quiz grid ── */
+.db-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px,1fr));
+    gap: 1.5rem;
+    animation: dbFadeUp 0.45s 0.2s ease both;
+}
+.db-qcard {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-dim);
+    border-radius: var(--radius-lg);
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.db-qcard:hover {
+    border-color: var(--coral-border);
+    box-shadow: 0 8px 32px rgba(255,107,74,0.1);
+    transform: translateY(-3px);
+}
+.db-qcard-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--coral-primary), #ff9e88);
+    opacity: 0; transition: opacity 0.2s;
+}
+.db-qcard:hover .db-qcard-bar { opacity: 1; }
+.db-qcard-done .db-qcard-bar {
+    background: linear-gradient(90deg, var(--success), #6ee7b7);
+    opacity: 1;
+}
+.db-qcard-body { padding: 1.4rem; flex: 1; display: flex; flex-direction: column; }
+.db-qcard-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.7rem; gap: 0.7rem;
+}
+.db-qtitle {
+    font-family: var(--font-heading);
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--text-primary); line-height: 1.3;
+}
+.db-badge {
+    padding: 0.18rem 0.6rem; border-radius: 100px;
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    white-space: nowrap; flex-shrink: 0;
+}
+.db-badge-new { background: var(--coral-subtle); color: var(--coral-primary); border: 1px solid var(--coral-border); }
+.db-badge-done { background: var(--success-subtle); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+.db-qdesc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.1rem; flex: 1; }
+.db-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.1rem; }
+.db-pill {
+    display: inline-flex; align-items: center;
+    padding: 0.22rem 0.6rem;
+    background: var(--bg-subtle); border: 1px solid var(--border-dim);
+    border-radius: 100px;
+    font-size: 0.72rem; color: var(--text-secondary); font-weight: 500;
+}
+.db-pill-best {
+    background: var(--success-subtle);
+    border-color: rgba(16,185,129,0.3);
+    color: var(--success); font-weight: 600;
+}
+.db-hist {
+    background: var(--bg-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.8rem; margin-bottom: 0.9rem;
+}
+.db-hist-lbl {
+    font-size: 0.62rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-muted); margin-bottom: 0.35rem;
+}
+.db-hist-row { display: flex; justify-content: space-between; font-size: 0.76rem; padding: 0.12rem 0; }
+.db-hist-date { color: var(--text-muted); }
+.db-hist-score { font-family: var(--font-heading); font-weight: 700; color: var(--coral-primary); }
+.db-qcard-foot {
+    padding: 0.9rem 1.4rem;
+    border-top: 1px solid var(--border-dim);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 0.7rem; background: var(--bg-subtle);
+}
+.db-btn-go {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 1.15rem;
+    background: var(--coral-primary); color: #fff;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-heading); font-size: 0.83rem; font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s, transform 0.15s;
+}
+.db-btn-go:hover { background: var(--coral-hover); transform: scale(1.04); }
+.db-btn-redo {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 1.05rem;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-dim); color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-heading); font-size: 0.83rem; font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+}
+.db-btn-redo:hover { border-color: var(--coral-border); transform: scale(1.04); }
+.db-empty {
+    grid-column: 1 / -1; text-align: center;
+    padding: 4rem 2rem;
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-dim);
+    border-radius: var(--radius-lg);
+}
+.db-empty p { color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.95rem; }
+@keyframes dbFadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 860px) {
+    .db-hero { flex-direction: column; padding: 2rem; }
+    .db-hero-right { align-self: flex-start; }
+    .db-features { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .db-hero-right { display: none; }
+    .db-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<div class="db-hero">
+    <div class="db-hero-left">
+        <div class="db-hero-eyebrow">Welcome back</div>
+        <h1 class="db-hero-name">Hello, <em>{{ participant.name|truncatechars:22 }}</em></h1>
+        <p class="db-hero-sub">Ready to challenge yourself? Pick a quiz below and put your knowledge to the test.</p>
+        <div class="db-chips">
+            <span class="db-chip">{{ participant.institution }}</span>
+            <span class="db-chip">Class {{ participant.classroom }}</span>
+            <span class="db-chip">{{ participant.age }} y/o</span>
+            <span class="db-chip">{{ participant.gender }}</span>
+        </div>
+    </div>
+    <div class="db-hero-right">
+        <div class="db-stat-circle">
+            <div class="db-stat-val" id="ctr-taken">{{ total_attempts }}</div>
+            <div class="db-stat-lbl">Quizzes<br>Taken</div>
+        </div>
+        <div class="db-stat-circle">
+            <div class="db-stat-val" id="ctr-avail">{{ quiz_data|length }}</div>
+            <div class="db-stat-lbl">Available<br>Quizzes</div>
+        </div>
+    </div>
+</div>
+
+<!-- FEATURES STRIP -->
+<div class="db-features">
+    <div class="db-feat">
+        <div class="db-feat-icon">&#9889;</div>
+        <div>
+            <div class="db-feat-title">Randomised Questions</div>
+            <div class="db-feat-desc">Each attempt shuffles questions and options for a fair challenge every time.</div>
+        </div>
+    </div>
+    <div class="db-feat">
+        <div class="db-feat-icon">&#127942;</div>
+        <div>
+            <div class="db-feat-title">Track Your Best Score</div>
+            <div class="db-feat-desc">Retake any quiz as many times as you want — your personal best is always saved.</div>
+        </div>
+    </div>
+    <div class="db-feat">
+        <div class="db-feat-icon">&#128203;</div>
+        <div>
+            <div class="db-feat-title">Instant Results</div>
+            <div class="db-feat-desc">See your score the moment you submit and review your full attempt history.</div>
+        </div>
+    </div>
+</div>
+
+<!-- QUIZ SECTION -->
+<div class="db-sec-hdr">
+    <div class="db-sec-title">Available Quizzes</div>
+    <span class="db-qcount">{{ quiz_data|length }} quiz{{ quiz_data|length|pluralize:"zes" }}</span>
+</div>
+
+<div class="db-grid">
+{% for item in quiz_data %}
+    <div class="db-qcard {% if item.has_taken %}db-qcard-done{% endif %}">
+        <div class="db-qcard-bar"></div>
+        <div class="db-qcard-body">
+            <div class="db-qcard-top">
+                <div class="db-qtitle">{{ item.quiz.title }}</div>
+                {% if item.has_taken %}
+                    <span class="db-badge db-badge-done">Done</span>
+                {% else %}
+                    <span class="db-badge db-badge-new">New</span>
+                {% endif %}
+            </div>
+            <p class="db-qdesc">{{ item.quiz.description }}</p>
+            <div class="db-pills">
+                <span class="db-pill">{{ item.total_questions }} question{{ item.total_questions|pluralize }}</span>
+                {% if item.has_taken %}
+                <span class="db-pill db-pill-best">Best: {{ item.best_score }}/{{ item.total_questions }}</span>
+                {% endif %}
+            </div>
+            {% if item.recent_attempts %}
+            <div class="db-hist">
+                <div class="db-hist-lbl">Recent Attempts</div>
+                {% for attempt in item.recent_attempts %}
+                <div class="db-hist-row">
+                    <span class="db-hist-date">{{ attempt.completed_at|date:"d M Y" }}</span>
+                    <span class="db-hist-score">{{ attempt.score }}/{{ attempt.total_questions }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="db-qcard-foot">
+            {% if item.has_taken %}
+                <span style="font-size:0.78rem;color:var(--text-muted)">Completed</span>
+                <a href="{% url 'quiz:take_quiz' item.quiz.id %}" class="db-btn-redo">&#8635; Retake</a>
+            {% else %}
+                <span style="font-size:0.78rem;color:var(--text-muted)">Not attempted yet</span>
+                <a href="{% url 'quiz:take_quiz' item.quiz.id %}" class="db-btn-go">Start Quiz &#8594;</a>
+            {% endif %}
+        </div>
+    </div>
+{% empty %}
+    <div class="db-empty">
+        <p>No quizzes are currently available.</p>
+        {% if user.is_staff %}
+            <a href="/admin/quiz/quiz/add/" class="nav-btn" target="_blank">+ Create a Quiz</a>
+        {% endif %}
+    </div>
+{% endfor %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function animateCount(el, target, ms) {
+    var t0 = performance.now();
+    (function step(t) {
+        var p = Math.min((t - t0) / ms, 1);
+        el.textContent = Math.round((1 - Math.pow(1 - p, 3)) * target);
+        if (p < 1) requestAnimationFrame(step);
+    })(t0);
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var a = document.getElementById('ctr-taken');
+    var b = document.getElementById('ctr-avail');
+    if (a) animateCount(a, +a.textContent || 0, 800);
+    if (b) animateCount(b, +b.textContent || 0, 800);
+});
+</script>
+{% endblock %}
+

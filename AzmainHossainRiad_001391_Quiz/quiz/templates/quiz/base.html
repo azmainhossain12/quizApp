@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quiz Portal{% endblock %}</title>
+    <meta name="description" content="Skill evaluation and rankings portal.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="{% static 'quiz/css/styles.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header>
+        <a href="{% url 'quiz:dashboard' %}" class="logo">Quiz<span>App</span></a>
+        <nav class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'quiz:dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'quiz:profile' %}" class="nav-link">Profile</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'quiz:create_question' %}" class="nav-link" style="color: var(--coral-primary); font-weight: 600;">+ Add Question</a>
+                    <a href="{% url 'quiz:create_quiz' %}" class="nav-link">+ Add Quiz</a>
+                    <a href="/admin/" class="nav-link" target="_blank">Django Admin</a>
+                {% endif %}
+                <a href="{% url 'quiz:profile' %}" class="nav-avatar" title="{{ user.username }}">{{ user.username|slice:":2"|upper }}</a>
+                <a href="{% url 'quiz:logout' %}" class="nav-link" style="color: var(--danger);">Logout</a>
+            {% else %}
+                <a href="{% url 'quiz:login' %}" class="nav-link">Login</a>
+                <a href="{% url 'quiz:register' %}" class="nav-btn">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert-message alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 QuizApp. Developed by Azmain Hossain Riad</p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
